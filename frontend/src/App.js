@@ -100,6 +100,9 @@ function App() {
               <Route path="profile" element={<ProfilePage />} />
             </Route>
 
+            {/* Convenience redirect for /practice */}
+            <Route path="/practice" element={<Navigate to="/app/practice" replace />} />
+
             {/* Student app */}
             <Route
               path="/app"

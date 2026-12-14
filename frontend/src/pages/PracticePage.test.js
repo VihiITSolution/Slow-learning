@@ -111,4 +111,13 @@ describe('PracticePage', () => {
     expect(within(remember).getByText(/→ 2/)).toBeInTheDocument();
     expect(mockRefreshUser).toHaveBeenCalled();
   });
+
+  test('falls back to default practice areas and shows an alert if the areas endpoint fails', async () => {
+    api.get.mockRejectedValue(new Error('Network Error'));
+    renderPage();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/could not connect to the practice service/i);
+    expect(screen.getByText('Number Fun')).toBeInTheDocument();
+    expect(screen.getByText('Word Play')).toBeInTheDocument();
+    expect(screen.getByText('My World')).toBeInTheDocument();
+  });
 });

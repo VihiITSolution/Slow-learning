@@ -12,6 +12,11 @@ export const MOODS = [
 ];
 
 const AREA_COLORS = { math: '#3b82f6', words: '#8b5cf6', world: '#10b981' };
+const DEFAULT_AREAS = [
+  { id: 'math', title: 'Number Fun', emoji: '🔢', accuracy_week: null },
+  { id: 'words', title: 'Word Play', emoji: '🔤', accuracy_week: null },
+  { id: 'world', title: 'My World', emoji: '🌍', accuracy_week: null },
+];
 const AREA_BLURB = {
   math: 'Count, add, take away and find the biggest number.',
   words: 'Letters, sounds, rhymes and picture words.',
@@ -246,12 +251,20 @@ function PracticePage() {
   const [loading, setLoading] = useState(true);
 
   const loadHome = useCallback(async () => {
+    let areasFailed = false;
     const [areasRes, todayRes] = await Promise.all([
-      api.get('/activities/practice/areas').catch(() => ({ data: { areas: [] } })),
+      api.get('/activities/practice/areas').catch(() => {
+        areasFailed = true;
+        return { data: { areas: DEFAULT_AREAS } };
+      }),
       api.get('/activities/today').catch(() => ({ data: null })),
     ]);
-    setAreas(areasRes.data?.areas || []);
+    const loadedAreas = areasRes.data?.areas;
+    setAreas(loadedAreas?.length ? loadedAreas : DEFAULT_AREAS);
     setToday(todayRes.data);
+    if (areasFailed) {
+      setError('Could not connect to the practice service. Please make sure the backend server is running and up to date.');
+    }
     setLoading(false);
   }, []);
 

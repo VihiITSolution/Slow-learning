@@ -6,16 +6,31 @@ Write-Host "  Gamified Learning Platform Startup  " -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 
- # Start Backend
+$projectRoot = $PSScriptRoot
+$backendPath = Join-Path $projectRoot "backend"
+$frontendPath = Join-Path $projectRoot "frontend"
+
+$pythonExe = "python"
+foreach ($candidate in @(
+    (Join-Path $backendPath "venv\Scripts\python.exe"),
+    (Join-Path $projectRoot ".venv\Scripts\python.exe")
+)) {
+    if (Test-Path $candidate) {
+        $pythonExe = $candidate
+        break
+    }
+}
+
+# Start Backend
 Write-Host "🚀 Starting Backend Server..." -ForegroundColor Yellow
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd 'C:\Users\saduni\Documents\GitHub\Slow-learning\backend'; & 'C:\Users\saduni\Documents\GitHub\Slow-learning\.venv\Scripts\python.exe' run.py"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$backendPath'; & '$pythonExe' run.py"
 
 # Wait a moment for backend to initialize
 Start-Sleep -Seconds 3
 
 # Start Frontend
 Write-Host "🚀 Starting Frontend Server..." -ForegroundColor Green
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd 'C:\Users\saduni\Documents\GitHub\Slow-learning\frontend'; npm start"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$frontendPath'; npm start"
 
 Write-Host ""
 Write-Host "========================================" -ForegroundColor Cyan
